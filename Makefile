@@ -5,3 +5,11 @@ PYTEST := uv run pytest
 test:
 	$(PYTEST)
 
+run:
+	$(PYTHON) main.py
+
+run-html:
+	$(PYTHON) main.py --html-file scraping.html
+
+run-csv:
+	$(PYTHON) main.py --format csv
