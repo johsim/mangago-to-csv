@@ -1,18 +1,27 @@
+import time
 import requests
 from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 from bs4 import BeautifulSoup
 
 
-def fetch_html(url: str) -> str:
+def fetch_html(url: str, max_retries: int = 3, retry_delay: float = 1.0) -> str:
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/120.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9",
     }
-    resp = requests.get(url, headers=headers, timeout=30)
-    resp.raise_for_status()
-    return resp.text
+
+    for attempt in range(max_retries):
+        try:
+            resp = requests.get(url, headers=headers, timeout=30)
+            resp.raise_for_status()
+            return resp.text
+        except requests.HTTPError:
+            if attempt < max_retries - 1:
+                time.sleep(retry_delay)
+                continue
+            raise
 
 
 def fetch_htmls(url: str) -> list[str]:
