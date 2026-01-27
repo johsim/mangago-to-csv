@@ -8,10 +8,10 @@ test:
 	$(PYTEST)
 
 run:
-	$(PYTHON) main.py
+	$(PYTHON) src/main.py
 
 run-html:
-	$(PYTHON) main.py --html-file scraping.html
+	$(PYTHON) src/main.py --html-file scraping.html
 
 run-csv:
-	$(PYTHON) main.py --format csv
+	$(PYTHON) src/main.py --format csv
