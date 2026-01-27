@@ -5,7 +5,8 @@ import sys
 import click
 
 from parsing import extract_entries
-from scraping import fetch_html
+from scraping import fetch_htmls
+
 
 def output_csv(entries):
     writer = csv.DictWriter(
@@ -24,6 +25,7 @@ def output_csv(entries):
             }
         )
 
+
 def print_pretty(entries):
     for e in entries:
         click.echo(
@@ -34,6 +36,7 @@ def print_pretty(entries):
             f"  rating: {(str(e.rating_1_5) if e.rating_1_5 is not None else '')}"
             f"{(' (' + e.rating_label + ')') if e.rating_label else ''}\n"
         )
+
 
 @click.command(help="Scrape manga titles from a Mangago list page.")
 @click.option("--url", help="URL to scrape")
@@ -53,11 +56,13 @@ def print_pretty(entries):
 )
 def main(url: str, html_file: Path | None, output_format: str) -> None:
     if html_file is not None:
-        html = html_file.read_text(encoding="utf-8", errors="replace")
+        htmls = [html_file.read_text(encoding="utf-8", errors="replace")]
     else:
-        html = fetch_html(url)
+        htmls = fetch_htmls(url)
 
-    entries = extract_entries(html)
+    entries = []
+    for html in htmls:
+        entries.extend(extract_entries(html))
 
     if output_format.lower() == "csv":
         output_csv(entries)
