@@ -1,6 +1,6 @@
 from pathlib import Path
 import csv
-import sys
+from datetime import datetime
 
 import click
 
@@ -9,21 +9,27 @@ from scraping import fetch_htmls
 
 
 def output_csv(entries):
-    writer = csv.DictWriter(
-        sys.stdout,
-        fieldnames=["title", "series_url", "marked_at", "cover_url", "rating_1_5"],
-    )
-    writer.writeheader()
-    for e in entries:
-        writer.writerow(
-            {
-                "title": e.title,
-                "series_url": e.series_url,
-                "marked_at": e.marked_at or "",
-                "cover_url": e.cover_url or "",
-                "rating_1_5": "" if e.rating_1_5 is None else e.rating_1_5,
-            }
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    filename = f"manga_export_{timestamp}.csv"
+
+    with open(filename, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=["title", "series_url", "marked_at", "cover_url", "rating_1_5"],
         )
+        writer.writeheader()
+        for e in entries:
+            writer.writerow(
+                {
+                    "title": e.title,
+                    "series_url": e.series_url,
+                    "marked_at": e.marked_at or "",
+                    "cover_url": e.cover_url or "",
+                    "rating_1_5": "" if e.rating_1_5 is None else e.rating_1_5,
+                }
+            )
+
+    click.echo(f"CSV written to {filename}")
 
 
 def print_pretty(entries):
