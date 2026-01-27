@@ -3,6 +3,8 @@ PYTEST := uv run pytest
 
 .PHONY: test
 test:
+	uv run black .
+	uv run ruff check --fix .
 	$(PYTEST)
 
 run:
